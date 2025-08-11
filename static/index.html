@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Supercar Price Predictor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Add PDF library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- External CSS -->
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    /* Added styles for model metrics section */
+    .model-metrics {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+    
+    .model-metrics h4 {
+      font-size: 16px;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+    
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    
+    .metric-box {
+      background-color: rgba(255, 255, 255, 0.03);
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+    }
+    
+    .metric-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    
+    /* Fix for the space highlighted by user */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    
+    /* Completely eliminate the gap */
+    .form-group {
+      margin: 0;
+      padding: 0;
+    }
+    
+    /* Target the engine config specifically */
+    #engine-info {
+      margin-top: 4px;
+      line-height: 1.2;
+    }
+    
+    /* Remove any excess height */
+    .select-wrapper {
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Supercar Price Predictor</h1>
+      <p>Enter vehicle specifications to estimate the market value</p>
+    </header>
+    
+    <div class="card">
+      <div class="card-body">
+        <div id="validation-message" class="validation-message">
+          Please fill in all required fields marked with *
+        </div>
+        
+        <div class="grid">
+          <div class="form-group">
+            <label for="brand" class="required">Brand</label>
+            <div class="select-wrapper">
+              <select id="brand">
+                <option value="">Select Brand</option>
+                <!-- Brands will be populated dynamically -->
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="model" class="required">Model</label>
+            <div class="select-wrapper">
+              <select id="model">
+                <option value="">Select Brand First</option>
+                <!-- Models will be populated based on brand -->
+              </select>
+            </div>
+            <div id="model-info" class="model-info" style="display: none;"></div>
+          </div>
+          
+          <div class="form-group">
+            <label for="year" class="required">Year</label>
+            <input id="year" type="number" placeholder="e.g. 2022" min="1900" max="2025" />
+          </div>
+          
+          <div class="form-group" id="vehicle-id-display">
+            <div id="vehicle-id" class="vehicle-id"></div>
+          </div>
+          
+          <div class="form-group">
+            <label for="engine_config" class="required">Engine Configuration</label>
+            <div class="select-wrapper">
+              <select id="engine_config">
+                <option value="">Select Engine</option>
+                <!-- Engine options will be populated dynamically -->
+              </select>
+            </div>
+            <!-- <div class="engine-info" id="engine-info">Engine types loaded from database</div> -->
+          </div>
+          
+          <div class="form-group">
+            <label for="horsepower" class="required">Horsepower</label>
+            <input id="horsepower" type="number" placeholder="e.g. 710" />
+          </div>
+          
+          <div class="form-group">
+            <label for="weight_kg" class="required">Weight (kg)</label>
+            <input id="weight_kg" type="number" placeholder="e.g. 1385" />
+          </div>
+          
+          <div class="form-group">
+            <label for="zero_to_60_s" class="required">0-60 mph (seconds)</label>
+            <input id="zero_to_60_s" type="number" step="0.01" placeholder="e.g. 2.8" />
+          </div>
+          
+          <div class="form-group">
+            <label for="top_speed_mph" class="required">Top Speed (mph)</label>
+            <input id="top_speed_mph" type="number" placeholder="e.g. 211" />
+          </div>
+          
+          <div class="form-group">
+            <label for="mileage" class="required">Mileage</label>
+            <input id="mileage" type="number" placeholder="e.g. 5000" />
+          </div>
+          
+          <div class="form-group">
+  <label for="color">Color</label>
+  <div class="select-wrapper">
+    <select id="color">
+      <option value="">Select Color</option>
+      <option value="Red">Red</option>
+      <option value="Yellow">Yellow</option>
+      <option value="Black">Black</option>
+      <option value="White">White</option>
+      <option value="Silver">Silver</option>
+      <option value="Blue">Blue</option>
+      <option value="Green">Green</option>
+      <option value="Orange">Orange</option>
+      <option value="Purple">Purple</option>
+      <option value="British Racing Green">British Racing Green</option>
+      <option value="Grey">Grey</option>
+      <option value="Champagne">Champagne</option>
+      <option value="Bronze">Bronze</option>
+      <option value="Gold">Gold</option>
+      <option value="Carbon Black">Carbon Black</option>
+      <option value="Metallic Blue">Metallic Blue</option>
+      <option value="Pearl White">Pearl White</option>
+      <option value="Matte Black">Matte Black</option>
+      <option value="Custom">Custom</option>
+    </select>
+  </div>
+</div>
+          
+          <div class="form-group">
+            <label for="transmission">Transmission</label>
+            <div class="select-wrapper">
+              <select id="transmission">
+                <option value="Automatic">Automatic</option>
+                <option value="Manual">Manual</option>
+                <option value="Semi-Automatic">Semi-Automatic</option>
+                <option value="Dual-Clutch">Dual-Clutch</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="previous_owners">Previous Owners</label>
+            <input id="previous_owners" type="number" min="0" placeholder="e.g. 1" />
+          </div>
+          
+          <div class="form-group">
+            <label for="limited_edition">Limited Edition</label>
+            <div class="select-wrapper">
+              <select id="limited_edition">
+                <option value="0">No</option>
+                <option value="1">Yes</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="has_warranty">Has Warranty</label>
+            <div class="select-wrapper">
+              <select id="has_warranty">
+                <option value="1">Yes</option>
+                <option value="0">No</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group" id="warranty-years-group">
+            <label for="warranty_years">Warranty Years</label>
+            <div class="select-wrapper">
+              <select id="warranty_years">
+                <option value="0">0 Years</option>
+                <option value="1">1 Year</option>
+                <option value="2" selected>2 Years</option>
+                <option value="3">3 Years</option>
+                <option value="4">4 Years</option>
+                <option value="5">5 Years</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="damage">Has Damage</label>
+            <div class="select-wrapper">
+              <select id="damage">
+                <option value="0">No</option>
+                <option value="1">Yes</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group" id="damage-cost-group" style="display: none;">
+            <label for="damage_cost">Damage Cost</label>
+            <input id="damage_cost" type="number" step="0.01" placeholder="e.g. 5000" />
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button class="btn" id="calculate-btn">
+            <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12" y2="16"></line>
+            </svg>
+            <span class="btn-text">Calculate Estimate</span>
+          </button>
+          
+          <button class="btn btn-clear" id="clear-btn">
+            <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18"></path>
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+              <line x1="10" y1="11" x2="10" y2="17"></line>
+              <line x1="14" y1="11" x2="14" y2="17"></line>
+            </svg>
+            <span class="btn-text">Clear Form</span>
+          </button>
+        </div>
+        
+        <div id="status">
+          <div class="spinner"></div>
+          <span></span>
+        </div>
+        
+        <div id="result-section" class="result-section">
+          <div class="result-card" id="result-card">
+            <div class="result-header">
+              <h3 class="result-title">Prediction Result</h3>
+              <div id="price-prediction" class="price-badge">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="1" x2="12" y2="23"></line>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+                <span id="predicted-price">458,000</span>
+              </div>
+            </div>
+            
+            <div class="car-details">
+              <div class="detail-group">
+                <div class="detail-label">Vehicle</div>
+                <div class="detail-value"><span id="car-brand-model" class="detail-highlight">Ferrari 488 Pista</span> <span id="car-year">2022</span></div>
+              </div>
+              <div class="detail-group">
+                <div class="detail-label">Engine</div>
+                <div class="detail-value"><span id="car-engine">V8</span> · <span id="car-hp">710</span> hp</div>
+              </div>
+              <div class="detail-group">
+                <div class="detail-label">Condition</div>
+                <div class="detail-value"><span id="car-damage">No Damage</span> · <span id="car-mileage">5,000</span> miles</div>
+              </div>
+              <div class="detail-group">
+                <div class="detail-label">Warranty</div>
+                <div class="detail-value"><span id="car-warranty">2 years remaining</span></div>
+              </div>
+              <!-- New fields will be added dynamically here -->
+            </div>
+            
+            <div class="performance-metrics">
+              <div class="metric">
+                <div id="metric-speed" class="metric-value">211</div>
+                <div class="metric-label">Top Speed (mph)</div>
+              </div>
+              <div class="metric">
+                <div id="metric-acceleration" class="metric-value">2.8</div>
+                <div class="metric-label">0-60 mph (sec)</div>
+              </div>
+              <div class="metric">
+                <div id="metric-weight" class="metric-value">1,385</div>
+                <div class="metric-label">Weight (kg)</div>
+              </div>
+            </div>
+            
+            <!-- NEW: Model Metrics Section -->
+            <div id="model-metrics" class="model-metrics">
+              <h4>Model Performance Metrics</h4>
+              <div class="metrics-grid">
+                <div class="metric-box">
+                  <div id="metric-r2" class="metric-value">0.92</div>
+                  <div class="metric-label">R² Score</div>
+                </div>
+                <div class="metric-box">
+                  <div id="metric-accuracy" class="metric-value">94.5%</div>
+                  <div class="metric-label">Accuracy</div>
+                </div>
+                <div class="metric-box">
+                  <div id="metric-rmse" class="metric-value">$12,450</div>
+                  <div class="metric-label">RMSE</div>
+                </div>
+                <div class="metric-box">
+                  <div id="metric-mape" class="metric-value">5.2%</div>
+                  <div class="metric-label">MAPE</div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Price comparison section -->
+            <div id="price-comparison" class="price-comparison">
+              <h4 class="comparison-title">Price Comparison</h4>
+              <div class="comparison-grid">
+                <div class="comparison-item">
+                  <div class="comparison-label">Predicted Price</div>
+                  <div id="comparison-predicted" class="comparison-value predicted-price">$458,000</div>
+                </div>
+                
+                <div class="comparison-item">
+                  <div class="comparison-label">Model Average</div>
+                  <div id="comparison-actual" class="comparison-value actual-price">$450,000</div>
+                  <div id="model-count" class="model-info" style="display: none;"></div>
+                </div>
+                
+                <div class="comparison-item">
+                  <div class="comparison-label">Accuracy</div>
+                  <div id="percentage-diff" class="percentage-diff percentage-accurate">+1.78%</div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="prediction-factors">
+              <h4 class="factors-title">Value Factors</h4>
+              
+              <div class="factor">
+                <div class="factor-label">
+                  <span>Performance</span>
+                  <span id="factor-performance-value">High Impact</span>
+                </div>
+                <div class="factor-bar">
+                  <div id="factor-performance" class="factor-fill" style="width: 0%"></div>
+                </div>
+              </div>
+              
+              <div class="factor">
+                <div class="factor-label">
+                  <span>Brand Premium</span>
+                  <span id="factor-brand-value">Very High</span>
+                </div>
+                <div class="factor-bar">
+                  <div id="factor-brand" class="factor-fill" style="width: 0%"></div>
+                </div>
+              </div>
+              
+              <div class="factor">
+                <div class="factor-label">
+                  <span>Condition</span>
+                  <span id="factor-condition-value">Excellent</span>
+                </div>
+                <div class="factor-bar">
+                  <div id="factor-condition" class="factor-fill" style="width: 0%"></div>
+                </div>
+              </div>
+              
+              <div class="factor">
+                <div class="factor-label">
+                  <span>Mileage Impact</span>
+                  <span id="factor-mileage-value">Low</span>
+                </div>
+                <div class="factor-bar">
+                  <div id="factor-mileage" class="factor-fill" style="width: 0%"></div>
+                </div>
+              </div>
+              
+              <!-- Limited Edition factor will be added dynamically if applicable -->
+            </div>
+            
+            <div class="action-buttons">
+              <button class="toggle-json" id="toggle-json-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+                Show JSON Data
+              </button>
+              
+              <button class="btn-download" id="download-pdf-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Download PDF Report
+              </button>
+            </div>
+            
+            <pre id="out" class="json-data"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer">
+      <a href="/docs">API Docs</a>
+      <span>|</span>
+      <a href="/health">Health Check</a>
+      <span>|</span>
+      <a href="/model-info">Model Info</a>
+      <span>|</span>
+      <a href="/encoding-map">Encoding Map</a>
+    </div>
+  </div>
+
+  <!-- Model status indicator -->
+  <div id="model-status-indicator" class="model-status">
+    <div class="status-indicator"></div>
+    <span>Checking model...</span>
+  </div>
+  
+  <!-- External JavaScript -->
+  <script src="/static/script.js"></script>
+</body>
+</html>
