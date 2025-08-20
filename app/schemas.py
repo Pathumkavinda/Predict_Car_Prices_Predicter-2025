@@ -3,7 +3,6 @@ from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, Field
 
 class PredictRequest(BaseModel):
-    # Raw columns from the dataset (all optional for flexibility)
     id: Optional[int] = None
     year: Optional[int] = None
     brand: Optional[str] = None

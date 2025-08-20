@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Debug Tool</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #4a6ee0;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #3a5bd0;
+        }
+        pre {
+            background: #f1f1f1;
+            padding: 10px;
+            border-radius: 4px;
+            overflow: auto;
+            max-height: 200px;
+        }
+        .success {
+            color: #28a745;
+        }
+        .error {
+            color: #dc3545;
+        }
+        .info {
+            color: #17a2b8;
+        }
+        .debug-section {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <h1>Authentication Debug Tool</h1>
+    <p>Use this tool to test authentication functionality directly.</p>
+
+    <div class="card">
+        <h2>1. Current Token Status</h2>
+        <div id="token-status">Checking...</div>
+        <div class="debug-section">
+            <button id="clear-token">Clear Token</button>
+            <button id="check-token">Check Token</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>2. Test Login</h2>
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" value="admin">
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" value="admin123">
+        </div>
+        <button id="login-btn">Login</button>
+        <div id="login-result" class="debug-section"></div>
+    </div>
+
+    <div class="card">
+        <h2>3. Test API with Token</h2>
+        <button id="test-api">Test /users/me API</button>
+        <div id="api-result" class="debug-section"></div>
+    </div>
+
+    <div class="card">
+        <h2>4. Detailed Token Inspection</h2>
+        <div id="token-details"></div>
+    </div>
+
+    <script>
+        // Initialize elements
+        const tokenStatus = document.getElementById('token-status');
+        const clearTokenBtn = document.getElementById('clear-token');
+        const checkTokenBtn = document.getElementById('check-token');
+        const loginBtn = document.getElementById('login-btn');
+        const loginResult = document.getElementById('login-result');
+        const testApiBtn = document.getElementById('test-api');
+        const apiResult = document.getElementById('api-result');
+        const tokenDetails = document.getElementById('token-details');
+        
+        // Function to update token status
+        function updateTokenStatus() {
+            const token = localStorage.getItem('access_token');
+            
+            if (!token) {
+                tokenStatus.innerHTML = '<span class="error">No token found in localStorage.</span>';
+                return;
+            }
+            
+            const tokenParts = token.split('.');
+            if (token.startsWith('Bearer ')) {
+                const cleanToken = token.replace('Bearer ', '');
+                const cleanTokenParts = cleanToken.split('.');
+                
+                tokenStatus.innerHTML = `
+                    <span class="success">Token found with Bearer prefix.</span>
+                    <div>Segments: ${cleanTokenParts.length}</div>
+                    <div>Token format: ${cleanTokenParts.length === 3 ? '<span class="success">Valid JWT format</span>' : '<span class="error">Invalid JWT format</span>'}</div>
+                `;
+            } else {
+                tokenStatus.innerHTML = `
+                    <span class="info">Token found without Bearer prefix.</span>
+                    <div>Segments: ${tokenParts.length}</div>
+                    <div>Token format: ${tokenParts.length === 3 ? '<span class="success">Valid JWT format</span>' : '<span class="error">Invalid JWT format</span>'}</div>
+                `;
+            }
+            
+            showTokenDetails();
+        }
+        
+        // Function to show detailed token information
+        function showTokenDetails() {
+            const token = localStorage.getItem('access_token');
+            if (!token) {
+                tokenDetails.innerHTML = '<span class="error">No token to analyze</span>';
+                return;
+            }
+            
+            let tokenValue = token;
+            if (token.startsWith('Bearer ')) {
+                tokenValue = token.replace('Bearer ', '');
+            }
+            
+            try {
+                const parts = tokenValue.split('.');
+                if (parts.length !== 3) {
+                    tokenDetails.innerHTML = '<span class="error">Invalid token format (not a valid JWT)</span>';
+                    return;
+                }
+                
+                // Base64 decode the payload
+                function base64UrlDecode(str) {
+                    // Add padding
+                    str = str.replace(/-/g, '+').replace(/_/g, '/');
+                    while (str.length % 4) {
+                        str += '=';
+                    }
+                    return atob(str);
+                }
+                
+                const header = JSON.parse(base64UrlDecode(parts[0]));
+                const payload = JSON.parse(base64UrlDecode(parts[1]));
+                
+                const now = Math.floor(Date.now() / 1000);
+                const isExpired = payload.exp && payload.exp < now;
+                
+                tokenDetails.innerHTML = `
+                    <h3>Header</h3>
+                    <pre>${JSON.stringify(header, null, 2)}</pre>
+                    
+                    <h3>Payload</h3>
+                    <pre>${JSON.stringify(payload, null, 2)}</pre>
+                    
+                    <div class="debug-section">
+                        <div>Token issued at: ${payload.iat ? new Date(payload.iat * 1000).toLocaleString() : 'Not specified'}</div>
+                        <div>Token expires at: ${payload.exp ? new Date(payload.exp * 1000).toLocaleString() : 'Not specified'}</div>
+                        <div>Status: ${isExpired ? '<span class="error">EXPIRED</span>' : '<span class="success">VALID</span>'}</div>
+                    </div>
+                `;
+            } catch (error) {
+                tokenDetails.innerHTML = `<span class="error">Error analyzing token: ${error.message}</span>`;
+            }
+        }
+        
+        // Login function
+        async function testLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            loginResult.innerHTML = '<span class="info">Attempting login...</span>';
+            
+            try {
+                // Create form data for token endpoint
+                const formData = new URLSearchParams();
+                formData.append('username', username);
+                formData.append('password', password);
+                
+                const startTime = performance.now();
+                
+                // Make token request
+                const response = await fetch('/users/token', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: formData
+                });
+                
+                const endTime = performance.now();
+                const duration = (endTime - startTime).toFixed(2);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Store token (use a consistent format)
+                    const tokenWithPrefix = data.access_token.startsWith('Bearer ') 
+                        ? data.access_token 
+                        : `Bearer ${data.access_token}`;
+                    
+                    localStorage.setItem('access_token', tokenWithPrefix);
+                    
+                    loginResult.innerHTML = `
+                        <div class="success">Login successful! (${duration}ms)</div>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                    
+                    // Update token status
+                    updateTokenStatus();
+                } else {
+                    try {
+                        const errorData = await response.json();
+                        loginResult.innerHTML = `
+                            <div class="error">Login failed! (${duration}ms)</div>
+                            <pre>${JSON.stringify(errorData, null, 2)}</pre>
+                        `;
+                    } catch (e) {
+                        loginResult.innerHTML = `
+                            <div class="error">Login failed! (${duration}ms)</div>
+                            <div>Status: ${response.status} ${response.statusText}</div>
+                        `;
+                    }
+                }
+            } catch (error) {
+                loginResult.innerHTML = `
+                    <div class="error">Error during login:</div>
+                    <pre>${error.toString()}</pre>
+                `;
+            }
+        }
+        
+        // Test API function
+        async function testApi() {
+            const token = localStorage.getItem('access_token');
+            
+            if (!token) {
+                apiResult.innerHTML = '<span class="error">No token available. Please login first.</span>';
+                return;
+            }
+            
+            apiResult.innerHTML = '<span class="info">Testing API...</span>';
+            
+            try {
+                const startTime = performance.now();
+                
+                const response = await fetch('/users/me', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': token
+                    }
+                });
+                
+                const endTime = performance.now();
+                const duration = (endTime - startTime).toFixed(2);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    apiResult.innerHTML = `
+                        <div class="success">API test successful! (${duration}ms)</div>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    try {
+                        const errorData = await response.json();
+                        apiResult.innerHTML = `
+                            <div class="error">API test failed! (${duration}ms)</div>
+                            <div>Status: ${response.status} ${response.statusText}</div>
+                            <pre>${JSON.stringify(errorData, null, 2)}</pre>
+                        `;
+                    } catch (e) {
+                        apiResult.innerHTML = `
+                            <div class="error">API test failed! (${duration}ms)</div>
+                            <div>Status: ${response.status} ${response.statusText}</div>
+                        `;
+                    }
+                }
+            } catch (error) {
+                apiResult.innerHTML = `
+                    <div class="error">Error during API test:</div>
+                    <pre>${error.toString()}</pre>
+                `;
+            }
+        }
+        
+        // Event listeners
+        clearTokenBtn.addEventListener('click', function() {
+            localStorage.removeItem('access_token');
+            updateTokenStatus();
+            alert('Token cleared from localStorage');
+        });
+        
+        checkTokenBtn.addEventListener('click', updateTokenStatus);
+        loginBtn.addEventListener('click', testLogin);
+        testApiBtn.addEventListener('click', testApi);
+        
+        // Initialize
+        updateTokenStatus();
+    </script>
+</body>
+</html>

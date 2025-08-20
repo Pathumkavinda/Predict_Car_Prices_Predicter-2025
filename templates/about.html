@@ -1,0 +1,131 @@
+<!-- templates/about.html -->
+{% extends "base.html" %}
+
+{% block title %}About - Supercar Price Predictor{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1>About Our Platform</h1>
+        <p>Learn how we're revolutionizing supercar valuations with machine learning</p>
+    </div>
+</section>
+
+<section class="about-section">
+    <div class="container">
+        <div class="about-grid">
+            <div class="about-content">
+                <h2>Our Story</h2>
+                <p>Supercar Price Predictor was born from a passion for luxury automobiles and data science. Our team of automotive enthusiasts and machine learning experts came together to solve a persistent problem in the high-end vehicle market: accurate valuations.</p>
+                
+                <p>Traditional pricing methods often fail to account for the unique characteristics of supercars, where small details can significantly impact market value. We set out to change that by developing a sophisticated model that understands the nuances of the luxury automobile market.</p>
+                
+                <h2>Our Technology</h2>
+                <p>At the heart of our platform is a state-of-the-art machine learning model trained on thousands of real supercar sales. Our algorithm analyzes over 50 different variables for each vehicle, from standard specifications like horsepower and mileage to more subtle factors like limited edition status and color popularity.</p>
+                
+                <p>The result is a prediction system with remarkable accuracy, consistently estimating prices within 5% of actual market values for most models. Our system continues to learn and improve with each new data point, ensuring that valuations stay current with market trends.</p>
+                
+                <h2>Our Mission</h2>
+                <p>We believe in bringing transparency and precision to the luxury car market. Whether you're a collector looking to value your portfolio, a dealer setting optimal pricing, or an enthusiast planning your next purchase, our goal is to provide you with the most accurate and reliable price estimates possible.</p>
+            </div>
+            
+            <div class="about-image-grid">
+                <div class="about-image">
+                    <img src="/static/user/images/about-1.jpg" alt="Supercar at sunset">
+                </div>
+                <div class="about-image">
+                    <img src="/static/user/images/about-2.jpg" alt="Engine close-up">
+                </div>
+                <div class="about-image">
+                    <img src="/static/user/images/about-3.jpg" alt="Data analysis">
+                </div>
+                <div class="about-image">
+                    <img src="/static/user/images/about-4.jpg" alt="Luxury car collection">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="team-section">
+    <div class="container">
+        <h2 class="section-title">Meet Our Team</h2>
+        <div class="team-grid">
+            <div class="team-member">
+                <div class="team-image">
+                    <img src="/static/user/images/team-1.jpg" alt="Alex Morgan">
+                </div>
+                <h3>Alex Morgan</h3>
+                <p class="team-role">Founder & CEO</p>
+                <p class="team-bio">Former automotive engineer with 15 years of experience in the luxury car industry.</p>
+            </div>
+            
+            <div class="team-member">
+                <div class="team-image">
+                    <img src="/static/user/images/team-2.jpg" alt="Julia Chen">
+                </div>
+                <h3>Julia Chen</h3>
+                <p class="team-role">Chief Data Scientist</p>
+                <p class="team-bio">PhD in Machine Learning with expertise in predictive modeling and neural networks.</p>
+            </div>
+            
+            <div class="team-member">
+                <div class="team-image">
+                    <img src="/static/user/images/team-3.jpg" alt="Marcus Williams">
+                </div>
+                <h3>Marcus Williams</h3>
+                <p class="team-role">Head of Market Research</p>
+                <p class="team-bio">Former luxury car auctioneer with deep knowledge of collector vehicle markets.</p>
+            </div>
+            
+            <div class="team-member">
+                <div class="team-image">
+                    <img src="/static/user/images/team-4.jpg" alt="Sophia Rodriguez">
+                </div>
+                <h3>Sophia Rodriguez</h3>
+                <p class="team-role">Lead Developer</p>
+                <p class="team-bio">Full-stack developer specialized in building high-performance web applications.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number">10,000+</div>
+                <div class="stat-label">Predictions Generated</div>
+            </div>
+            
+            <div class="stat-item">
+                <div class="stat-number">95%</div>
+                <div class="stat-label">Accuracy Rate</div>
+            </div>
+            
+            <div class="stat-item">
+                <div class="stat-number">30+</div>
+                <div class="stat-label">Brands Supported</div>
+            </div>
+            
+            <div class="stat-item">
+                <div class="stat-number">2,500+</div>
+                <div class="stat-label">Registered Users</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Experience the Power of Precision</h2>
+            <p>Join thousands of users who trust our platform for accurate supercar valuations.</p>
+            <div class="cta-buttons">
+                <a href="/" class="btn btn-primary">Try Our Predictor</a>
+                <a href="/signup" class="btn btn-secondary">Create an Account</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

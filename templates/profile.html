@@ -1,0 +1,692 @@
+<!-- templates/profile.html -->
+{% extends "base.html" %}
+
+{% block title %}My Profile - Supercar Price Predictor{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Profile page specific styles */
+  .profile-section {
+    padding: 2rem 0;
+  }
+  
+  .profile-tabs {
+    background-color: var(--bg-card);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  
+  .tab-menu {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .tab-item {
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+    border-bottom: 2px solid transparent;
+  }
+  
+  .tab-item:hover {
+    color: var(--text-primary);
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+  
+  .tab-item.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    background-color: rgba(var(--primary-rgb), 0.05);
+  }
+  
+  .tab-content {
+    padding: 2rem;
+  }
+  
+  .tab-pane {
+    display: none;
+  }
+  
+  .tab-pane.active {
+    display: block;
+  }
+  
+  /* Account tab styles */
+  .profile-card {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+  }
+  
+  .profile-picture {
+    width: 150px;
+    flex-shrink: 0;
+  }
+  
+  .current-picture {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border);
+  }
+  
+  .current-picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .picture-upload {
+    text-align: center;
+  }
+  
+  .profile-details {
+    flex: 1;
+    min-width: 300px;
+  }
+  
+  .profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  
+  .form-footer {
+    margin-top: 1.5rem;
+  }
+  
+  /* Predictions tab styles */
+  .predictions-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  
+  .prediction-card {
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    transition: all 0.2s ease;
+  }
+  
+  .prediction-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+  }
+  
+  .prediction-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+  
+  .prediction-title {
+    font-size: 1.25rem;
+    margin: 0;
+    color: var(--text-primary);
+  }
+  
+  .prediction-date {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+  
+  .prediction-price {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 1rem;
+  }
+  
+  .prediction-specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .spec-item {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .spec-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+  }
+  
+  .spec-value {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  
+  .prediction-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+  
+  .prediction-actions button {
+    flex: 1;
+  }
+  
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 3rem 1rem;
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius);
+    color: var(--text-secondary);
+  }
+  
+  .empty-state svg {
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+    opacity: 0.5;
+  }
+  
+  .empty-state h3 {
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+  }
+  
+  .empty-state p {
+    margin-bottom: 1.5rem;
+    max-width: 300px;
+  }
+  
+  .loader {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100px;
+    color: var(--text-secondary);
+  }
+  
+  /* Password tab styles */
+  .password-card {
+    max-width: 500px;
+    margin: 0 auto;
+  }
+  
+  .password-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  /* Favorites tab styles */
+  .favorites-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.5rem;
+  }
+  
+  .favorite-card {
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    transition: all 0.2s ease;
+  }
+  
+  .favorite-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+  }
+  
+  /* Modal styles */
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  
+  .modal.active {
+    display: flex;
+  }
+  
+  .modal-content {
+    background-color: var(--bg-card);
+    border-radius: var(--radius);
+    max-width: 600px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .modal-header h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--text-primary);
+  }
+  
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+  }
+  
+  .modal-close:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+  }
+  
+  .modal-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+  }
+  
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  
+  /* Message styles */
+  .profile-message {
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    border-radius: var(--radius);
+    display: none;
+  }
+  
+  .profile-message.success {
+    background-color: var(--success-light);
+    color: var(--success);
+    border: 1px solid var(--success);
+  }
+  
+  .profile-message.error {
+    background-color: var(--error-light);
+    color: var(--error);
+    border: 1px solid var(--error);
+  }
+  
+  .profile-message.warning {
+    background-color: var(--warning-light);
+    color: var(--warning);
+    border: 1px solid var(--warning);
+  }
+  
+  .profile-message.info {
+    background-color: var(--info-light);
+    color: var(--info);
+    border: 1px solid var(--info);
+  }
+  
+  /* Responsive styles */
+  @media (max-width: 768px) {
+    .tab-menu {
+      flex-wrap: wrap;
+    }
+    
+    .tab-item {
+      padding: 0.75rem 1rem;
+      flex: 1 0 auto;
+      text-align: center;
+    }
+    
+    .tab-content {
+      padding: 1.5rem 1rem;
+    }
+    
+    .profile-card {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    
+    .predictions-list,
+    .favorites-list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <h1>My Profile</h1>
+    <p>Manage your account and view saved predictions</p>
+  </div>
+</section>
+
+<section class="profile-section">
+  <div class="container">
+    <div id="profile-message" class="profile-message"></div>
+    
+    <div class="profile-tabs">
+      <ul class="tab-menu">
+        <li class="tab-item active" data-tab="account">Account</li>
+        <li class="tab-item" data-tab="predictions">Saved Predictions</li>
+        <li class="tab-item" data-tab="favorites">Favorite Vehicles</li>
+        <li class="tab-item" data-tab="password">Change Password</li>
+      </ul>
+      
+      <div class="tab-content">
+        <!-- Account Tab -->
+        <div class="tab-pane active" id="account-tab">
+          <h2>Account Information</h2>
+          
+          <div id="account-message" class="profile-message"></div>
+          
+          <div class="profile-card">
+            <div class="profile-picture">
+              <div class="current-picture" id="current-picture">
+                <img src="/static/user/images/profile-placeholder.jpg" alt="Profile Picture" id="profile-image">
+              </div>
+              <div class="picture-upload">
+                <label for="profile-upload" class="btn btn-small">Upload Photo</label>
+                <input type="file" id="profile-upload" accept="image/*" style="display: none;">
+              </div>
+            </div>
+            
+            <div class="profile-details">
+              <form id="profile-form" class="profile-form">
+                <div class="form-group">
+                  <label for="username">Username</label>
+                  <input type="text" id="username" name="username" value="{{ user.username }}" required>
+                </div>
+                
+                <div class="form-group">
+                  <label for="email">Email</label>
+                  <input type="email" id="email" name="email" value="{{ user.email }}" required>
+                </div>
+                
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="first_name">First Name</label>
+                    <input type="text" id="first_name" name="first_name" value="{{ user.first_name or '' }}">
+                  </div>
+                  
+                  <div class="form-group">
+                    <label for="last_name">Last Name</label>
+                    <input type="text" id="last_name" name="last_name" value="{{ user.last_name or '' }}">
+                  </div>
+                </div>
+                
+                <div class="form-footer">
+                  <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Saved Predictions Tab -->
+        <div class="tab-pane" id="predictions-tab">
+          <h2>Saved Predictions</h2>
+          
+          <div id="predictions-message" class="profile-message"></div>
+          
+          <div class="loader" id="predictions-loader">Loading your predictions...</div>
+          
+          <div class="empty-state" id="predictions-empty" style="display: none;">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12" y2="16"></line>
+            </svg>
+            <h3>No Predictions Yet</h3>
+            <p>Use our price predictor to get valuations for your vehicles and save them here.</p>
+            <a href="/" class="btn btn-primary">Try Price Predictor</a>
+          </div>
+          
+          <div class="predictions-list" id="predictions-list"></div>
+        </div>
+        
+        <!-- Favorites Tab -->
+        <div class="tab-pane" id="favorites-tab">
+          <h2>Favorite Vehicles</h2>
+          
+          <div id="favorites-message" class="profile-message"></div>
+          
+          <div class="loader" id="favorites-loader">Loading your favorites...</div>
+          
+          <div class="empty-state" id="favorites-empty" style="display: none;">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+            <h3>No Favorites Yet</h3>
+            <p>Add vehicles to your favorites to keep track of them easily.</p>
+            <a href="/" class="btn btn-primary">Find Vehicles</a>
+          </div>
+          
+          <div class="favorites-list" id="favorites-list"></div>
+        </div>
+        
+        <!-- Change Password Tab -->
+        <div class="tab-pane" id="password-tab">
+          <h2>Change Password</h2>
+          
+          <div id="password-message" class="profile-message"></div>
+          
+          <div class="password-card">
+            <form id="password-form" class="password-form">
+              <div class="form-group">
+                <label for="current_password">Current Password</label>
+                <input type="password" id="current_password" name="current_password" required>
+              </div>
+              
+              <div class="form-group">
+                <label for="new_password">New Password</label>
+                <input type="password" id="new_password" name="new_password" required>
+                <div class="password-requirements">
+                  <small>Password must be at least 8 characters long</small>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label for="confirm_password">Confirm New Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" required>
+              </div>
+              
+              <div class="form-footer">
+                <button type="submit" class="btn btn-primary">Update Password</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Prediction Details Modal -->
+<div class="modal" id="prediction-modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modal-title">Prediction Details</h3>
+      <button class="modal-close" id="modal-close">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <!-- Content will be dynamically populated -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="modal-close-btn">Close</button>
+      <button class="btn btn-primary" id="modal-download-btn">Download PDF</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+<script src="/static/user/profile.js"></script>
+{% block extra_js %}
+
+<script>
+  // Initialize profile page functionality
+  document.addEventListener('DOMContentLoaded', function() {
+    // Set up tab navigation
+    const tabItems = document.querySelectorAll('.tab-item');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+    
+    tabItems.forEach(item => {
+      item.addEventListener('click', function() {
+        const targetTab = this.getAttribute('data-tab');
+        
+        // Update active tab
+        tabItems.forEach(tab => tab.classList.remove('active'));
+        this.classList.add('active');
+        
+        // Show corresponding tab content
+        tabPanes.forEach(pane => pane.classList.remove('active'));
+        document.getElementById(`${targetTab}-tab`).classList.add('active');
+      });
+    });
+    
+    // Setup profile form submission
+    const profileForm = document.getElementById('profile-form');
+    if (profileForm) {
+      profileForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        try {
+          const formData = new FormData(profileForm);
+          const userData = {};
+          formData.forEach((value, key) => { userData[key] = value });
+          
+          const response = await fetch('/users/me', {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            },
+            body: JSON.stringify(userData)
+          });
+          
+          if (response.ok) {
+            showProfileMessage('Profile updated successfully!', 'success', 'account-message');
+          } else {
+            const error = await response.json();
+            showProfileMessage(error.detail || 'Failed to update profile', 'error', 'account-message');
+          }
+        } catch (error) {
+          console.error('Error updating profile:', error);
+          showProfileMessage('An error occurred while updating your profile', 'error', 'account-message');
+        }
+      });
+    }
+    
+    // Setup password form submission
+    const passwordForm = document.getElementById('password-form');
+    if (passwordForm) {
+      passwordForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const currentPassword = document.getElementById('current_password').value;
+        const newPassword = document.getElementById('new_password').value;
+        const confirmPassword = document.getElementById('confirm_password').value;
+        
+        if (newPassword !== confirmPassword) {
+          showProfileMessage('New passwords do not match', 'error', 'password-message');
+          return;
+        }
+        
+        try {
+          const response = await fetch('/users/password', {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+            },
+            body: JSON.stringify({
+              current_password: currentPassword,
+              new_password: newPassword
+            })
+          });
+          
+          if (response.ok) {
+            showProfileMessage('Password changed successfully', 'success', 'password-message');
+            passwordForm.reset();
+          } else {
+            const error = await response.json();
+            showProfileMessage(error.detail || 'Failed to change password', 'error', 'password-message');
+          }
+        } catch (error) {
+          console.error('Error changing password:', error);
+          showProfileMessage('An error occurred while changing your password', 'error', 'password-message');
+        }
+      });
+    }
+    
+    // Function to display messages
+    function showProfileMessage(message, type, containerId) {
+      const container = document.getElementById(containerId || 'profile-message');
+      if (!container) return;
+      
+      container.textContent = message;
+      container.className = 'profile-message ' + type;
+      container.style.display = 'block';
+      
+      // Auto-hide success messages after 5 seconds
+      if (type === 'success') {
+        setTimeout(() => {
+          container.style.display = 'none';
+        }, 5000);
+      }
+    }
+  });
+</script>
+{% endblock %}
+

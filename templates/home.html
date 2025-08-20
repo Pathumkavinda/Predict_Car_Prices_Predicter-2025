@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Supercar Price Predictor{% endblock %}
+
+{% block content %}
+<head>
+    <link rel="stylesheet" href="/static/user/user-styles.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <h1>Predict Supercar Prices with Precision</h1>
+            <p class="hero-subtitle">Using advanced machine learning to deliver accurate market valuations for luxury and performance vehicles</p>
+            <div class="hero-buttons">
+                <a href="/" class="btn btn-primary">Try Price Predictor</a>
+                <a href="/about" class="btn btn-secondary">Learn More</a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="/static/user/images/hero-car.jpg" alt="Luxury supercar">
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <div class="container">
+        <h2 class="section-title">Why Choose Our Predictor</h2>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </div>
+                <h3>Real-Time Valuations</h3>
+                <p>Get instant price estimates based on the latest market data and trends in the luxury automotive market.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                </div>
+                <h3>High Accuracy</h3>
+                <p>Our advanced machine learning model has been trained on thousands of supercar sales to provide exceptional precision.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                        <line x1="8" y1="21" x2="16" y2="21"></line>
+                        <line x1="12" y1="17" x2="12" y2="21"></line>
+                    </svg>
+                </div>
+                <h3>Comprehensive Analysis</h3>
+                <p>Consider multiple factors including make, model, year, mileage, condition, and market trends in our valuation.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </div>
+                <h3>User Accounts</h3>
+                <p>Create an account to save your valuations, track price changes over time, and manage your vehicle portfolio.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="car-brands">
+    <div class="container">
+        <h2 class="section-title">Supported Brands</h2>
+        
+        <div class="brands-slider">
+            <div class="brand-logo">
+                <img src="/static/user/images/brands/ferrari.png" alt="Ferrari">
+            </div>
+            <div class="brand-logo">
+                <img src="/static/user/images/brands/lamborghini.png" alt="Lamborghini">
+            </div>
+            <div class="brand-logo">
+                <img src="/static/user/images/brands/mclaren.png" alt="McLaren">
+            </div>
+            <div class="brand-logo">
+                <img src="/static/user/images/brands/bugatti.png" alt="Bugatti">
+            </div>
+            <div class="brand-logo">
+                <img src="/static/user/images/brands/aston-martin.png" alt="Aston Martin">
+            </div>
+            <div class="brand-logo">
+                <img src="/static/user/images/brands/pagani.png" alt="Pagani">
+            </div>
+            <div class="brand-logo">
+                <img src="/static/user/images/brands/koenigsegg.png" alt="Koenigsegg">
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Ready to Value Your Supercar?</h2>
+            <p>Our prediction model is trained on the latest market data to give you the most accurate valuation for your luxury vehicle.</p>
+            <a href="/" class="btn btn-primary">Get Started</a>
+        </div>
+    </div>
+</section>
+
+<section class="testimonials">
+    <div class="container">
+        <h2 class="section-title">What Our Users Say</h2>
+        
+        <div class="testimonials-grid">
+            <div class="testimonial">
+                <div class="testimonial-content">
+                    <p>"The valuation was spot on for my Ferrari 488 Pista. I was able to sell it for almost exactly the predicted price."</p>
+                </div>
+                <div class="testimonial-author">
+                    <img src="/static/user/images/testimonial-1.jpg" alt="James Peterson">
+                    <div>
+                        <h4>James Peterson</h4>
+                        <p>Ferrari Owner</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial">
+                <div class="testimonial-content">
+                    <p>"As a luxury car dealer, I use this tool regularly to ensure our prices are competitive. It's become an essential part of our business."</p>
+                </div>
+                <div class="testimonial-author">
+                    <img src="/static/user/images/testimonial-2.jpg" alt="Sarah Reynolds">
+                    <div>
+                        <h4>Sarah Reynolds</h4>
+                        <p>Luxury Car Dealer</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonial">
+                <div class="testimonial-content">
+                    <p>"The detailed breakdown of value factors helped me understand exactly what affects my Lamborghini's market price. Incredibly useful!"</p>
+                </div>
+                <div class="testimonial-author">
+                    <img src="/static/user/images/testimonial-3.jpg" alt="Michael Chen">
+                    <div>
+                        <h4>Michael Chen</h4>
+                        <p>Lamborghini Owner</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+  <script src="/static/user/app.js" defer></script>
+  <script src="/static/user/home.js" defer></script>
+{% endblock %}

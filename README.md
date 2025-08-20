@@ -17,6 +17,4 @@ Serve your trained RandomForest pipeline to predict supercar prices.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env  # edit MODEL_PATH if needed
-# Place your trained model at models/rf_supercar_model.pkl
-bash run.sh
+uvicorn app.main:app --reload

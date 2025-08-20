@@ -1,0 +1,231 @@
+<!-- templates/admin.html -->
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Supercar Price Predictor{% endblock %}
+
+{% block content %}
+<section class="page-header admin-header">
+    <div class="container">
+        <h1>Admin Dashboard</h1>
+        <p>Manage users and contact submissions</p>
+    </div>
+</section>
+
+<section class="admin-section">
+    <div class="container">
+        <div class="admin-tabs">
+            <ul class="tab-menu">
+                <li class="tab-item active" data-tab="users">User Management</li>
+                <li class="tab-item" data-tab="contacts">Contact Submissions</li>
+                <li class="tab-item" data-tab="stats">Statistics</li>
+            </ul>
+            
+            <div class="tab-content">
+                <!-- Users Tab -->
+                <div class="tab-pane active" id="users-tab">
+                    <div class="admin-header">
+                        <h2>User Management</h2>
+                        <div class="admin-search">
+                            <input type="text" id="user-search" placeholder="Search users...">
+                        </div>
+                    </div>
+                    
+                    <div class="admin-message" id="users-message" style="display: none;"></div>
+                    
+                    <div class="admin-table-container">
+                        <table class="admin-table" id="users-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Name</th>
+                                    <th>Role</th>
+                                    <th>Joined</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-tbody">
+                                <tr>
+                                    <td colspan="7" class="loading-cell">
+                                        <div class="loader">Loading users...</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Contacts Tab -->
+                <div class="tab-pane" id="contacts-tab">
+                    <div class="admin-header">
+                        <h2>Contact Submissions</h2>
+                        <div class="admin-filters">
+                            <select id="contact-filter">
+                                <option value="all">All Submissions</option>
+                                <option value="unread">Unread Only</option>
+                                <option value="read">Read Only</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-message" id="contacts-message" style="display: none;"></div>
+                    
+                    <div class="admin-table-container">
+                        <table class="admin-table" id="contacts-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Subject</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="contacts-tbody">
+                                <tr>
+                                    <td colspan="7" class="loading-cell">
+                                        <div class="loader">Loading submissions...</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Stats Tab -->
+                <div class="tab-pane" id="stats-tab">
+                    <h2>System Statistics</h2>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="total-users">-</h3>
+                                <p>Total Users</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="new-users">-</h3>
+                                <p>New Users (Last 30 Days)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="total-predictions">-</h3>
+                                <p>Total Predictions</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="unread-contacts">-</h3>
+                                <p>Unread Messages</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="charts-container">
+                        <div class="chart-card">
+                            <h3>User Registrations</h3>
+                            <div class="chart" id="registrations-chart">
+                                <div class="chart-placeholder">Chart loading...</div>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-card">
+                            <h3>Predictions by Brand</h3>
+                            <div class="chart" id="brands-chart">
+                                <div class="chart-placeholder">Chart loading...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Details Modal -->
+<div class="modal" id="contact-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="contact-modal-title">Contact Submission</h3>
+            <button class="modal-close" id="contact-modal-close">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body" id="contact-modal-body">
+            <!-- Content will be dynamically populated -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-danger" id="contact-delete-btn">Delete</button>
+            <button class="btn btn-secondary" id="contact-mark-read-btn">Mark as Read</button>
+            <button class="btn btn-primary" id="contact-close-btn">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- User Delete Confirmation Modal -->
+<div class="modal" id="delete-user-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Confirm Deletion</h3>
+            <button class="modal-close" id="delete-user-modal-close">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to delete this user? This action cannot be undone.</p>
+            <p><strong>Username:</strong> <span id="delete-user-name"></span></p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="delete-user-cancel">Cancel</button>
+            <button class="btn btn-danger" id="delete-user-confirm">Delete User</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+<script src="/static/user/app.js"></script>
+<script src="/static/user/admin.js"></script>
+<script src="/static/user/charts.js"></script>
+{% endblock %}

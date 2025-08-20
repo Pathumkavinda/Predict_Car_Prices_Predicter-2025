@@ -1465,4 +1465,325 @@ function setupInputAnimations() {
       }
     });
   });
+// User-related functionality for the predictor
+document.addEventListener('DOMContentLoaded', function() {
+  // Check if auth module is available
+  if (typeof window.auth === 'undefined') return;
+
+  // Add save prediction button if user is logged in
+  if (window.auth.isAuthenticated()) {
+    addSavePredictionButton();
+    addFavoriteButton();
+  }
+});
+
+// Add save prediction button to the result card
+function addSavePredictionButton() {
+  const actionButtons = document.querySelector('.action-buttons');
+  if (!actionButtons) return;
+  
+  // Create the save button
+  const saveButton = document.createElement('button');
+  saveButton.className = 'btn-save';
+  saveButton.id = 'save-prediction-btn';
+  saveButton.innerHTML = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+      <polyline points="17 21 17 13 7 13 7 21"></polyline>
+      <polyline points="7 3 7 8 15 8"></polyline>
+    </svg>
+    Save Prediction
+  `;
+  
+  // Add to the action buttons before toggle-json button
+  const toggleJsonBtn = document.getElementById('toggle-json-btn');
+  if (toggleJsonBtn) {
+    actionButtons.insertBefore(saveButton, toggleJsonBtn);
+  } else {
+    actionButtons.appendChild(saveButton);
+  }
+  
+  // Add event listener
+  saveButton.addEventListener('click', savePrediction);
+  
+  // Add CSS for the new button
+  const style = document.createElement('style');
+  style.textContent = `
+    .btn-save {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius);
+      background-color: var(--success);
+      color: white;
+      border: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--transition);
+    }
+    
+    .btn-save:hover {
+      background-color: #0d946a;
+    }
+    
+    .btn-save.saved {
+      background-color: var(--text-secondary);
+    }
+    
+    .btn-favorite {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius);
+      background-color: var(--info);
+      color: white;
+      border: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--transition);
+    }
+    
+    .btn-favorite:hover {
+      background-color: #2563eb;
+    }
+    
+    .btn-favorite.favorited {
+      background-color: var(--warning);
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+// Add favorite button to the result card
+function addFavoriteButton() {
+  const actionButtons = document.querySelector('.action-buttons');
+  if (!actionButtons) return;
+  
+  // Create the favorite button
+  const favoriteButton = document.createElement('button');
+  favoriteButton.className = 'btn-favorite';
+  favoriteButton.id = 'favorite-btn';
+  favoriteButton.innerHTML = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+    </svg>
+    Add to Favorites
+  `;
+  
+  // Add to the action buttons after save button
+  const saveButton = document.getElementById('save-prediction-btn');
+  if (saveButton) {
+    actionButtons.insertBefore(favoriteButton, saveButton.nextSibling);
+  } else {
+    const toggleJsonBtn = document.getElementById('toggle-json-btn');
+    if (toggleJsonBtn) {
+      actionButtons.insertBefore(favoriteButton, toggleJsonBtn);
+    } else {
+      actionButtons.appendChild(favoriteButton);
+    }
+  }
+  
+  // Add event listener
+  favoriteButton.addEventListener('click', addToFavorites);
+}
+
+// Save prediction to user's account
+async function savePrediction() {
+  // Check if prediction is available
+  if (!lastPredictionData || !lastPayloadData) {
+    alert('No prediction data available. Please make a prediction first.');
+    return;
+  }
+  
+  // Show loading state
+  const saveButton = document.getElementById('save-prediction-btn');
+  if (!saveButton) return;
+  
+  const originalButtonText = saveButton.innerHTML;
+  saveButton.disabled = true;
+  saveButton.innerHTML = `
+    <div class="spinner"></div>
+    Saving...
+  `;
+  
+  try {
+    // Prepare prediction data
+    const predictionData = {
+      vehicle_brand: lastPayloadData.brand,
+      vehicle_model: lastPayloadData.model,
+      vehicle_year: lastPayloadData.year,
+      predicted_price: lastPredictionData.predicted_price,
+      prediction_data: lastPayloadData
+    };
+    
+    // Save prediction
+    const response = await window.auth.authFetch('/users/predictions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(predictionData)
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to save prediction');
+    }
+    
+    // Update button
+    saveButton.classList.add('saved');
+    saveButton.disabled = false;
+    saveButton.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 6L9 17l-5-5"></path>
+      </svg>
+      Prediction Saved
+    `;
+    
+    // Reset button after 3 seconds
+    setTimeout(() => {
+      saveButton.classList.remove('saved');
+      saveButton.innerHTML = originalButtonText;
+    }, 3000);
+  } catch (error) {
+    console.error('Error saving prediction:', error);
+    
+    // Reset button
+    saveButton.disabled = false;
+    saveButton.innerHTML = originalButtonText;
+    
+    // Show error message
+    alert('Failed to save prediction. Please try again.');
+  }
+}
+
+// Add vehicle to favorites
+async function addToFavorites() {
+  // Check if prediction is available
+  if (!lastPayloadData || !lastPayloadData.brand || !lastPayloadData.model || !lastPayloadData.year) {
+    alert('No vehicle data available. Please make a prediction first.');
+    return;
+  }
+  
+  // Show loading state
+  const favoriteButton = document.getElementById('favorite-btn');
+  if (!favoriteButton) return;
+  
+  const originalButtonText = favoriteButton.innerHTML;
+  favoriteButton.disabled = true;
+  favoriteButton.innerHTML = `
+    <div class="spinner"></div>
+    Adding...
+  `;
+  
+  try {
+    // Prepare favorite data
+    const favoriteData = {
+      vehicle_brand: lastPayloadData.brand,
+      vehicle_model: lastPayloadData.model,
+      vehicle_year: lastPayloadData.year
+    };
+    
+    // Add to favorites
+    const response = await window.auth.authFetch('/users/favorites', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(favoriteData)
+    });
+    
+    if (!response.ok) {
+      // Check if it's already a favorite
+      const errorData = await response.json();
+      if (errorData.detail === 'Vehicle already in favorites') {
+        favoriteButton.classList.add('favorited');
+        favoriteButton.disabled = false;
+        favoriteButton.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          Already in Favorites
+        `;
+        
+        // Reset button after 3 seconds
+        setTimeout(() => {
+          favoriteButton.classList.remove('favorited');
+          favoriteButton.innerHTML = originalButtonText;
+        }, 3000);
+        
+        return;
+      }
+      
+      throw new Error('Failed to add to favorites');
+    }
+    
+    // Update button
+    favoriteButton.classList.add('favorited');
+    favoriteButton.disabled = false;
+    favoriteButton.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+      </svg>
+      Added to Favorites
+    `;
+    
+    // Reset button after 3 seconds
+    setTimeout(() => {
+      favoriteButton.classList.remove('favorited');
+      favoriteButton.innerHTML = originalButtonText;
+    }, 3000);
+  } catch (error) {
+    console.error('Error adding to favorites:', error);
+    
+    // Reset button
+    favoriteButton.disabled = false;
+    favoriteButton.innerHTML = originalButtonText;
+    
+    // Show error message
+    alert('Failed to add to favorites. Please try again.');
+  }
+}
+
+// Pre-fill form from URL parameters (for when coming from favorites)
+document.addEventListener('DOMContentLoaded', function() {
+  // Get URL parameters
+  const urlParams = new URLSearchParams(window.location.search);
+  const brand = urlParams.get('brand');
+  const model = urlParams.get('model');
+  const year = urlParams.get('year');
+  
+  // Fill form fields if parameters exist
+  if (brand) {
+    const brandSelect = document.getElementById('brand');
+    if (brandSelect) {
+      brandSelect.value = brand;
+      
+      // Trigger change event to load models
+      const event = new Event('change');
+      brandSelect.dispatchEvent(event);
+    }
+  }
+  
+  if (model) {
+    // Use setTimeout to wait for models to be loaded after brand selection
+    setTimeout(() => {
+      const modelSelect = document.getElementById('model');
+      if (modelSelect) {
+        modelSelect.value = model;
+      }
+    }, 500);
+  }
+  
+  if (year) {
+    const yearInput = document.getElementById('year');
+    if (yearInput) {
+      yearInput.value = year;
+    }
+  }
+});
+
 }
